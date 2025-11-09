@@ -1,0 +1,15 @@
+{
+  "files": {
+    "main.css": "/Little-lemon/static/css/main.fbcf659c.css",
+    "main.js": "/Little-lemon/static/js/main.01c0d8d4.js",
+    "static/js/453.b0cccbb0.chunk.js": "/Little-lemon/static/js/453.b0cccbb0.chunk.js",
+    "index.html": "/Little-lemon/index.html",
+    "main.fbcf659c.css.map": "/Little-lemon/static/css/main.fbcf659c.css.map",
+    "main.01c0d8d4.js.map": "/Little-lemon/static/js/main.01c0d8d4.js.map",
+    "453.b0cccbb0.chunk.js.map": "/Little-lemon/static/js/453.b0cccbb0.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.fbcf659c.css",
+    "static/js/main.01c0d8d4.js"
+  ]
+}
