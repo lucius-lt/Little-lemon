@@ -139,7 +139,7 @@ const styles = {
     fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
     backgroundColor: '#f5f5f5',
     minHeight: '100vh',
-    padding: '20px',
+    padding: '40px',
   },
   mainContent: {
     maxWidth: '1200px',

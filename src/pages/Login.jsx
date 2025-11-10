@@ -1,33 +1,42 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "./SupabaseClient";
+import { supabase } from "./SupabaseClient"; // ✅ adjust path if needed
 import "./Login.css";
 
 export default function LoginCard() {
   const [isSignUp, setIsSignUp] = useState(false);
+  const [fullName, setFullName] = useState(""); // ✅ added full name
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const navigate = useNavigate(); // 👈 for navigation
+  const [message, setMessage] = useState("");
+  const navigate = useNavigate();
 
+  // ✅ Handle both SignUp & Login
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setMessage("");
 
     if (isSignUp) {
       if (password !== confirmPassword) {
-        alert("Passwords do not match!");
+        setMessage("❌ Passwords do not match!");
         return;
       }
 
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
+        options: {
+          data: { full_name: fullName }, // ✅ store full name
+          emailRedirectTo: "http://localhost:3000/verified", // redirect page after email verification
+        },
       });
 
-      if (error) alert(error.message);
+      if (error) setMessage(`❌ ${error.message}`);
       else {
-        alert("Signup successful! Redirecting...");
-        navigate("/"); // 👈 Redirect to homepage
+        setMessage("✅ Signup successful! Redirecting...");
+        // 👇 Redirect to homepage immediately after sign-up
+        setTimeout(() => navigate("/"), 1500);
       }
     } else {
       const { error } = await supabase.auth.signInWithPassword({
@@ -35,10 +44,10 @@ export default function LoginCard() {
         password,
       });
 
-      if (error) alert(error.message);
+      if (error) setMessage(`❌ ${error.message}`);
       else {
-        alert("Logged in successfully!");
-        navigate("/"); // 👈 Redirect to homepage
+        setMessage("✅ Logged in successfully!");
+        navigate("/"); // redirect to homepage
       }
     }
   };
@@ -54,6 +63,19 @@ export default function LoginCard() {
         </p>
 
         <form onSubmit={handleSubmit}>
+          {isSignUp && (
+            <div className="input-group">
+              <label>Full Name</label>
+              <input
+                type="text"
+                placeholder="Enter your full name"
+                required
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+              />
+            </div>
+          )}
+
           <div className="input-group">
             <label>Email</label>
             <input
@@ -98,6 +120,8 @@ export default function LoginCard() {
           <button type="submit" className="login-btn">
             {isSignUp ? "Sign Up" : "Login"}
           </button>
+
+          {message && <p className="message">{message}</p>}
 
           <div className="social-login">
             <p>Or continue with</p>

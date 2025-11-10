@@ -108,7 +108,7 @@ body {
 }*/
 
 .container {
-    padding: 15px;
+    padding: 30px;
   max-width: 1400px;
   margin: 0 auto;
 }
@@ -160,7 +160,7 @@ h1 {
 }
 
 @keyframes fadeInOut {
-  0% { opacity: 0; transform: translateY(-10px); }
+  0% { opacity: 0; transform: translateY(-10px); -webkit-transform: translateY(-10px); -moz-transform: translateY(-10px); -ms-transform: translateY(-10px); -o-transform: translateY(-10px); }
   10% { opacity: 1; transform: translateY(0); }
   90% { opacity: 1; transform: translateY(0); }
   100% { opacity: 0; transform: translateY(-10px); }
