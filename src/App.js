@@ -58,15 +58,16 @@ function App() {
 
 function MainApp({ user }) {
   const navigate = useNavigate();
-  // 💡 NEW STATE: To track if the mobile menu is visible
+  // State for the mobile menu
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  // 💡 NEW HANDLER: To close menu after clicking a link
+  // Handler to close the menu on link click
   const handleLinkClick = () => {
     setIsMenuOpen(false);
   };
 
-  // ✅ If user is not logged in, always redirect to /login
+  // 🔒 AUTHENTICATION LOGIC (Already correct)
+  // If user is not logged in, always redirect to /login
   useEffect(() => {
     if (!user) {
       navigate("/login");
@@ -74,18 +75,20 @@ function MainApp({ user }) {
   }, [user, navigate]);
 
   return (
-    // 1. Replaced main div inline style with class name for responsiveness
-    <div className="app-container">
+    // 1. Using class name from App.css for responsiveness
+    <div className="app-container"> 
+      
       {/* NAVBAR */}
       {user && (
-        // 2. Replaced nav inline style with class name for responsiveness
-        <nav className="navbar">
-          {/* 3. Replaced logo inline style with class name */}
+        // 2. Using class name from App.css for navbar styling
+        <nav className="navbar"> 
+          
+          {/* 3. Using class name from App.css for logo styling */}
           <div className="navbar-logo">
             Little Lemon 🍋
           </div>
           
-          {/* Hamburger Button (Visible only on mobile via CSS) */}
+          {/* Hamburger Button */}
           <button
             className="hamburger-btn" 
             onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -95,10 +98,9 @@ function MainApp({ user }) {
             ☰ 
           </button>
 
-          {/* Navigation List - Uses class names for desktop and mobile toggle */}
+          {/* Navigation List - Toggles 'is-open' class for mobile menu */}
           <ul
             id="nav-menu"
-            // Use template literal to apply 'is-open' class when menu is clicked
             className={`nav-list ${isMenuOpen ? "is-open" : ""}`}
           >
             <li>
@@ -147,7 +149,7 @@ function MainApp({ user }) {
                   handleLinkClick(); // Close menu after logout
                 }}
                 className="nav-link"
-                // Keep minimal inline style for the button reset
+                // Minimal inline style kept for button reset
                 style={{
                   background: "none",
                   border: "none",
@@ -163,15 +165,19 @@ function MainApp({ user }) {
 
       {/* ROUTES */}
       <Routes>
-        {/* 👇 Login page visible first if not logged in */}
-        <Route
-          path="/login"
-          element={user ? <Navigate to="/" /> : <Login />}
-        />
+        {/* If user is logged in, show home; otherwise, redirect to Login */}
         <Route
           path="/"
           element={user ? <Home /> : <Navigate to="/login" />}
         />
+        
+        {/* If user is not logged in, show Login; otherwise, redirect to Home */}
+        <Route
+          path="/login"
+          element={user ? <Navigate to="/" /> : <Login />}
+        />
+        
+        {/* Protected Routes */}
         <Route
           path="/cart"
           element={user ? <CartPage /> : <Navigate to="/login" />}
@@ -191,7 +197,7 @@ function MainApp({ user }) {
   );
 }
 
-// ❌ The linkStyle object is no longer needed as styles are in CSS
+// ❌ The linkStyle object is removed as styles are in CSS
 // const linkStyle = { ... };
 
 export default App;
