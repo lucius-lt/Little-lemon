@@ -1,3 +1,239 @@
 html {
   scroll-behavior: smooth;
 }
+/* ---------------------------------------------------------------- */
+/* RESPONSIVENESS (MOBILE VIEW) */
+/* ---------------------------------------------------------------- */
+
+@media (max-width: 768px) {
+  /* 1. Make the Navbar occupy the full width with less padding */
+  .navbar {
+    padding: 0.5rem 1rem;
+    /* Optional: decrease height slightly */
+    height: 50px; 
+  }
+
+  /* 2. Change the layout of the navigation list */
+  .nav-list {
+    /* Change from horizontal flex to vertical column */
+    flex-direction: column; 
+    /* Remove horizontal gap */
+    gap: 15px; 
+    /* Make the menu full width */
+    width: 100%;
+    /* Set alignment to the start */
+    align-items: flex-start; 
+    padding: 15px 1rem;
+    
+    /* Position the menu off-screen and make it fixed/absolute */
+    position: absolute;
+    top: 50px; /* Below the navbar */
+    left: 0;
+    
+    /* Mobile menus usually cover the content */
+    background-color: #edefee; 
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+
+    /* For this simple refactor, we will make it stack better */
+    /* NOTE: For a proper mobile menu (hamburger), you would hide 
+       this list by default and toggle visibility with React state. */
+  }
+  
+  /* Make links slightly bigger on the stacked menu */
+  .nav-link {
+    font-size: 16px; 
+  }
+}
+/* ---------------------------------------------------------------- */
+/* NAVBAR STYLES (Desktop/Tablet) */
+/* ---------------------------------------------------------------- */
+/* ... (Keep your existing .navbar, .navbar-logo, .nav-list styles for desktop) ... */
+
+/* 💡 New style: Hide the hamburger button by default on desktop */
+.hamburger-btn {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- */
+/* RESPONSIVENESS (MOBILE VIEW - Hamburger Menu Logic) */
+/* ---------------------------------------------------------------- */
+
+@media (max-width: 768px) {
+  /* 1. Show the Hamburger Button */
+  .hamburger-btn {
+    display: block; /* Show the button on small screens */
+    background: none;
+    border: none;
+    font-size: 28px;
+    color: #495e57;
+    cursor: pointer;
+    z-index: 1001; /* Ensure it is above the menu */
+  }
+
+  /* 2. Position and Hide the Mobile Menu by Default */
+  .nav-list {
+    flex-direction: column;
+    width: 100%;
+    position: fixed; /* Fixed so it overlays content */
+    top: 60px; /* Below the navbar */
+    left: 0;
+    height: 100%; /* Take up the whole viewport height */
+    padding: 20px 0;
+    background-color: #edefee;
+    gap: 10px;
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.2);
+    align-items: center; /* Center the links */
+
+    /* HIDDEN STATE: Move the menu off the screen to the left */
+    transform: translateX(-100%);
+    transition: transform 0.3s ease-in-out; /* Smooth sliding animation */
+  }
+
+  /* 3. Show the Menu when 'is-open' class is applied */
+  .nav-list.is-open {
+    transform: translateX(0); /* Slide the menu fully into view */
+  }
+
+  /* Adjust padding for the fixed navbar on mobile */
+  .app-container {
+    padding-top: 50px; /* Reduced from 60px if navbar height changed */
+  }
+}
+/* ---------------------------------------------------------------- */
+/* GLOBAL STYLES & BASE UNITS */
+/* ---------------------------------------------------------------- */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html, body {
+  /* Prevents horizontal scroll when menu is slid out */
+  overflow-x: hidden; 
+}
+
+/* This is the main container style */
+.app-container {
+  font-family: "Arial, sans-serif";
+  /* Default padding to push content below the fixed navbar */
+  padding-top: 60px; 
+}
+
+/* Link Style (Replaces the linkStyle JavaScript object) */
+.nav-link {
+  color: #495e57;
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: 500;
+  /* Ensures buttons and links look consistent */
+  padding: 0;
+}
+.nav-link:hover {
+  color: #f4ce14; /* Little Lemon Yellow for hover */
+}
+
+
+/* ---------------------------------------------------------------- */
+/* NAVBAR STYLES (Desktop/Default) */
+/* ---------------------------------------------------------------- */
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 2%; 
+  background-color: #edefee;
+  z-index: 1000;
+  position: fixed;
+  width: 100%;
+  top: 0;
+  left: 0;
+  height: 60px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.navbar-logo {
+  font-size: 32px;
+  font-weight: bold;
+  color: #495e57;
+}
+
+/* Desktop Menu: Horizontal layout, always visible */
+.nav-list {
+  display: flex;
+  list-style: none;
+  gap: 30px;
+  margin: 0;
+  padding: 0;
+}
+
+/* Hide the hamburger button on large screens */
+.hamburger-btn {
+  display: none;
+}
+
+
+/* ---------------------------------------------------------------- */
+/* RESPONSIVENESS (MOBILE VIEW - Hamburger Menu Logic) */
+/* ---------------------------------------------------------------- */
+
+@media (max-width: 768px) {
+  
+  /* Adjust app container padding for a slightly smaller mobile navbar */
+  .app-container {
+    padding-top: 50px; 
+  }
+  
+  .navbar {
+    padding: 0.5rem 1rem;
+    height: 50px;
+  }
+
+  /* 1. Show the Hamburger Button on mobile */
+  .hamburger-btn {
+    display: block; 
+    background: none;
+    border: none;
+    font-size: 28px;
+    color: #495e57;
+    cursor: pointer;
+    z-index: 1001; 
+  }
+
+  /* 2. Position and Hide the Mobile Menu by Default */
+  .nav-list {
+    /* Overrides desktop properties */
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    
+    /* Fixed overlay properties */
+    position: fixed; 
+    top: 50px; /* Below the navbar */
+    left: 0;
+    height: 100vh; /* Full viewport height */
+    padding: 30px 0;
+    background-color: #edefee;
+    gap: 20px;
+    align-items: center; 
+    
+    /* HIDDEN STATE: Move the menu off the screen to the left */
+    transform: translateX(-100%);
+    transition: transform 0.3s ease-in-out; 
+    
+    z-index: 999; 
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.2);
+  }
+
+  /* 3. Show the Menu when 'is-open' class is applied */
+  .nav-list.is-open {
+    transform: translateX(0); /* Slide the menu fully into view */
+  }
+  
+  /* Mobile Link Styles */
+  .nav-link {
+    font-size: 20px;
+    font-weight: 600;
+  }
+}

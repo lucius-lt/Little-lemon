@@ -1,5 +1,5 @@
 .reservations-container {
-  background-color: #495e57;
+  background-color: #238e57;
   color: #edefee;
   padding: 40px 80px;
   text-align: center;
@@ -35,7 +35,8 @@
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 25px 40px;
-  background-color: #495e57;
+  background-color: #238e57;
+;
   margin-bottom: 40px;
 }
 

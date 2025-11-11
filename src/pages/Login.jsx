@@ -17,28 +17,34 @@ export default function LoginCard() {
     e.preventDefault();
     setMessage("");
 
-    if (isSignUp) {
-      if (password !== confirmPassword) {
-        setMessage("❌ Passwords do not match!");
-        return;
-      }
+  if (isSignUp) {
+  if (password !== confirmPassword) {
+    setMessage("❌ Passwords do not match!");
+    return;
+  }
 
-      const { data, error } = await supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          data: { full_name: fullName }, // ✅ store full name
-          emailRedirectTo: "http://localhost:3000/verified", // redirect page after email verification
-        },
-      });
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      data: { full_name: fullName },
+      emailRedirectTo: "http://localhost:3000/verified",
+    },
+  });
 
-      if (error) setMessage(`❌ ${error.message}`);
-      else {
-        setMessage("✅ Signup successful! Redirecting...");
-        // 👇 Redirect to homepage immediately after sign-up
-        setTimeout(() => navigate("/"), 1500);
-      }
-    } else {
+  if (error) {
+    setMessage(`❌ ${error.message}`);
+  } else {
+    setMessage("✅ Signup successful! Redirecting...");
+    // ✅ Wait briefly for Supabase to set session
+    setTimeout(async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) navigate("/"); // redirect to homepage only if logged in
+      else navigate("/login");    // else back to login (if verification required)
+    }, 1500);
+  }
+}
+else {
       const { error } = await supabase.auth.signInWithPassword({
         email,
         password,

@@ -1,33 +1,51 @@
-import React, { useEffect, useState } from 'react';
-import { BrowserRouter as Router, Routes, Route, useNavigate } from 'react-router-dom';
-import { HashLink as Link } from 'react-router-hash-link';
-import { supabase } from './pages/SupabaseClient';
-import { CartProvider } from './pages/cart.jsx';
-import Home from './pages/home.js';
-import Reservation from './pages/reservation.jsx';
-import Footer from './pages/footer.jsx';
-import OrderOnline from './pages/orderOnline.jsx';
-import CartPage from './pages/CartPage.jsx';
-import Login from './pages/Login.jsx';
-import './App.css';
+import React, { useEffect, useState } from "react";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+  useNavigate,
+} from "react-router-dom";
+import { HashLink as Link } from "react-router-hash-link";
+import { supabase } from "./pages/SupabaseClient";
+import { CartProvider } from "./pages/cart.jsx";
+import Home from "./pages/home.js";
+import Reservation from "./pages/reservation.jsx";
+import Footer from "./pages/footer.jsx";
+import OrderOnline from "./pages/orderOnline.jsx";
+import CartPage from "./pages/CartPage.jsx";
+import Login from "./pages/Login.jsx";
+import "./App.css";
 
 function App() {
   const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
+  // ✅ Check Supabase session when app starts
   useEffect(() => {
     const getUser = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       setUser(user);
+      setLoading(false);
     };
     getUser();
 
-    // Listen for login/logout changes
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user || null);
-    });
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        setUser(session?.user || null);
+      }
+    );
 
     return () => listener.subscription.unsubscribe();
   }, []);
+
+  // ✅ Show loading state until session check is done
+  if (loading)
+    return (
+      <div style={{ textAlign: "center", marginTop: "100px" }}>
+        Loading...
+      </div>
+    );
 
   return (
     <CartProvider>
@@ -40,79 +58,140 @@ function App() {
 
 function MainApp({ user }) {
   const navigate = useNavigate();
+  // 💡 NEW STATE: To track if the mobile menu is visible
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  // If user logs in, redirect to home
- /* useEffect(() => {
-    if (user) {
-      navigate('/');
+  // 💡 NEW HANDLER: To close menu after clicking a link
+  const handleLinkClick = () => {
+    setIsMenuOpen(false);
+  };
+
+  // ✅ If user is not logged in, always redirect to /login
+  useEffect(() => {
+    if (!user) {
+      navigate("/login");
     }
-  }, [user, navigate]);*/
-
-  // If not logged in, show only login page
-  if (!user) {
-    return <Login />;
-  }
+  }, [user, navigate]);
 
   return (
-    <div style={{ fontFamily: 'Arial, sans-serif', marginTop: '60px' }}>
+    // 1. Replaced main div inline style with class name for responsiveness
+    <div className="app-container">
       {/* NAVBAR */}
-      <nav style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        padding: '0.75rem 2rem',
-        backgroundColor: '#EDEFEE',
-        zIndex: '1000',
-        position: 'fixed',
-        width: '96%',
-        top: '0',
-        left: '0',
-        height: '60px',
-        boxShadow: '0 2px 5px rgba(0,0,0,0.1)'
-      }}>
-        <div style={{
-          fontSize: '32px',
-          fontWeight: 'bold',
-          color: '#495E57'
-        }}>
-          Little Lemon 🍋
-        </div>
+      {user && (
+        // 2. Replaced nav inline style with class name for responsiveness
+        <nav className="navbar">
+          {/* 3. Replaced logo inline style with class name */}
+          <div className="navbar-logo">
+            Little Lemon 🍋
+          </div>
+          
+          {/* Hamburger Button (Visible only on mobile via CSS) */}
+          <button
+            className="hamburger-btn" 
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            aria-expanded={isMenuOpen}
+            aria-controls="nav-menu"
+          >
+            ☰ 
+          </button>
 
-        <ul style={{
-          display: 'flex',
-          listStyle: 'none',
-          gap: '30px',
-          margin: 0,
-          padding: '10px'
-        }}>
-          <li><Link to="/" style={linkStyle}>Home</Link></li>
-          <li><Link smooth to="/#about" style={linkStyle}>About</Link></li>
-          <li><Link to="/cart" style={linkStyle}>Cart</Link></li>
-          <li><Link to="/orderOnline" style={linkStyle}>Order</Link></li>
-          <li><Link to="/reservation" style={linkStyle}>Reservation</Link></li>
-          <li><Link to="/login" style={linkStyle}>Login</Link></li>
-        </ul>
-      </nav>
+          {/* Navigation List - Uses class names for desktop and mobile toggle */}
+          <ul
+            id="nav-menu"
+            // Use template literal to apply 'is-open' class when menu is clicked
+            className={`nav-list ${isMenuOpen ? "is-open" : ""}`}
+          >
+            <li>
+              <Link to="/" className="nav-link" onClick={handleLinkClick}>
+                Home
+              </Link>
+            </li>
+            <li>
+              <Link
+                smooth
+                to="/#about"
+                className="nav-link"
+                onClick={handleLinkClick}
+              >
+                About
+              </Link>
+            </li>
+            <li>
+              <Link to="/cart" className="nav-link" onClick={handleLinkClick}>
+                Cart
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/orderOnline"
+                className="nav-link"
+                onClick={handleLinkClick}
+              >
+                Order
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/reservation"
+                className="nav-link"
+                onClick={handleLinkClick}
+              >
+                Reservation
+              </Link>
+            </li>
+            <li>
+              <button
+                onClick={async () => {
+                  await supabase.auth.signOut();
+                  navigate("/login");
+                  handleLinkClick(); // Close menu after logout
+                }}
+                className="nav-link"
+                // Keep minimal inline style for the button reset
+                style={{
+                  background: "none",
+                  border: "none",
+                  cursor: "pointer",
+                }}
+              >
+                Logout
+              </button>
+            </li>
+          </ul>
+        </nav>
+      )}
 
       {/* ROUTES */}
       <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/cart" element={<CartPage />} />
-        <Route path="/reservation" element={<Reservation />} />
-        <Route path="/orderOnline" element={<OrderOnline />} />
-        <Route path="/login" element={<Login />} />
+        {/* 👇 Login page visible first if not logged in */}
+        <Route
+          path="/login"
+          element={user ? <Navigate to="/" /> : <Login />}
+        />
+        <Route
+          path="/"
+          element={user ? <Home /> : <Navigate to="/login" />}
+        />
+        <Route
+          path="/cart"
+          element={user ? <CartPage /> : <Navigate to="/login" />}
+        />
+        <Route
+          path="/reservation"
+          element={user ? <Reservation /> : <Navigate to="/login" />}
+        />
+        <Route
+          path="/orderOnline"
+          element={user ? <OrderOnline /> : <Navigate to="/login" />}
+        />
       </Routes>
 
-      <Footer />
+      {user && <Footer />}
     </div>
   );
 }
 
-const linkStyle = {
-  color: '#495E57',
-  textDecoration: 'none',
-  fontSize: '18px',
-  fontWeight: '500'
-};
+// ❌ The linkStyle object is no longer needed as styles are in CSS
+// const linkStyle = { ... };
 
 export default App;
